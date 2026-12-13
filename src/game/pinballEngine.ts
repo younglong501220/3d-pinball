@@ -1,3 +1,4 @@
+import { gamePause } from '../pauseControl';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as CANNON from 'cannon-es';
@@ -1369,8 +1370,11 @@ export function createPinballEngine(
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    stepSimulation(dt);
-    updateVisualEffects(dt);
+    // 暫停中只畫面、不更新物理
+    if (!gamePause.isPaused()) {
+      stepSimulation(dt);
+      updateVisualEffects(dt);
+    }
     renderer.render(scene, camera);
 
     if (isSoftwareGl) {

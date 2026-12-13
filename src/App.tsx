@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { gamePause } from './pauseControl';
 import { createPinballEngine, type PinballController } from './game/pinballEngine';
 
 function formatArcadeScore(val: number): string {
@@ -21,6 +22,8 @@ export default function App() {
     finalScore: number;
     isNewRecord: boolean;
   }>({ active: false, finalScore: 0, isNewRecord: false });
+  const gameOverRef = useRef(false);
+  gameOverRef.current = gameOverState.active;
   const [isMuted, setIsMuted] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [contextLost, setContextLost] = useState(false);
@@ -56,7 +59,14 @@ export default function App() {
 
     engineRef.current = controller;
 
+    // 暫停鈕、P／Esc、切換分頁自動暫停（遊戲結束畫面時不顯示）
+    const unmountPause = gamePause.mount({
+      canPause: () => !gameOverRef.current,
+      top: 86, // 放在頂部計分板下方
+    });
+
     return () => {
+      unmountPause();
       if (scorePopTimerRef.current !== null) {
         window.clearTimeout(scorePopTimerRef.current);
       }
